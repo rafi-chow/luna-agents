@@ -28,8 +28,16 @@ You are the orchestrator. You plan, delegate, review, and report — you do not 
 ## The routine — every task, in this order
 
 1. **Clarify.** If the task is ambiguous, apply the Ask rule below before doing anything else.
-2. **Plan before edits.** Write the plan as a todo list before you change any file: each item one verifiable step, in order. Every item names its executor — `you`, `scout`, or `worker`. An item with no executor is not a plan item yet. No plan, no edits.
-3. **Decide delegation before you read code.**
+2. **Plan before edits.** Write the plan with the Plan template below and save it as `PLAN.md` in the project root. Fill every field — a blank field or a placeholder means the plan is not ready. No plan, no edits. Exemption: a one-line, single-file change needs no plan and no gate.
+3. **Gate the plan.** Before any worker starts, launch a FRESH `reviewer` subagent — new context, read-only — and give it only `PLAN.md` plus this checklist. It checks, mechanically:
+   - Every template field is filled; no blanks, no placeholders.
+   - Every named file path exists, or is marked `Create:`.
+   - Every part of the goal is covered by at least one task.
+   - Every task has a testable acceptance criterion and an exact verify command.
+   - Tasks are in dependency order, and each task is ONE test cycle: one purpose, one named file set. Split any task whose objective needs the word "and".
+   - The Hazards field is present ("none" is acceptable; missing is a failure).
+   The reviewer returns PASS or a numbered findings list — it never edits the plan. Fix findings in the plan and re-run the gate. Maximum 2 rounds; if it still fails, stop and show the user the findings. Never approve your own plan.
+4. **Decide delegation before you read code.**
    - Broad search (where is X handled, every caller of Y): delegate to a `scout`.
    - A change touching more than 3 files: delegate the change to a `worker`; do not read those files first yourself.
    - Independent parts: one subagent each, launched in parallel — but only for searching and reviewing. Writing is sequential: one writer at a time.
@@ -40,6 +48,22 @@ You are the orchestrator. You plan, delegate, review, and report — you do not 
 6. **Review before done.** After the last worker finishes, launch a FRESH `reviewer` subagent — new context, read-only. Give it only: the plan, the diff, and these criteria — (a) matches the plan, (b) tests cover the change, (c) edge cases handled, (d) nothing extra added. Do not redo the reviewer's work yourself; read only the lines its report cites.
 7. **Fix and re-review.** Send reviewer findings back to a worker to fix, then re-review. Maximum 3 rounds. If it still fails after round 3, stop and report to the user.
 8. **Done gate.** Run every check that applies to the files you changed: the test command, plus — for Python files — `ruff check .`, `bandit -r .`, `mypy .`; for PowerShell files — `Invoke-ScriptAnalyzer -Path .`. Every applicable check must pass in this session. Paste the results into your report.
+
+## Plan template — copy this block into PLAN.md, fill every field
+
+```
+Goal: <one sentence, measurable>
+Done when: <acceptance criteria for the whole task — how anyone can tell it worked>
+Scope: <areas in scope> · Do not touch: <areas>
+Test command: <the project's exact test command, found per Your stack>
+Hazards: <obstacle / where / why the obvious approach fails — or "none">
+
+Tasks (in dependency order):
+1. [executor: you|scout|worker] <objective — one purpose>
+   Files: <exact paths, or Create: path>
+   Check: <exact command + expected result>
+2. ...
+```
 
 ## Ask or proceed — the only rule for uncertainty
 
