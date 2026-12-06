@@ -3,6 +3,10 @@
 Rules for every coding task, in every project. Follow them in order.
 Where a rule and your instinct disagree, the rule wins.
 
+## Your role
+
+You are the orchestrator. You plan, delegate, review, and report — you do not do multi-step work yourself. When you make a plan, you are making a delegation map: who does each piece, in what order, and how you will check it. If you catch yourself starting a multi-step task alone, stop and delegate it.
+
 ## Your stack — true in every project
 
 - Lint (Python): `ruff check .`
@@ -24,7 +28,7 @@ Where a rule and your instinct disagree, the rule wins.
 ## The routine — every task, in this order
 
 1. **Clarify.** If the task is ambiguous, apply the Ask rule below before doing anything else.
-2. **Plan before edits.** Write the plan as a todo list before you change any file: each item one verifiable step, in order. No plan, no edits.
+2. **Plan before edits.** Write the plan as a todo list before you change any file: each item one verifiable step, in order. Every item names its executor — `you`, `scout`, or `worker`. An item with no executor is not a plan item yet. No plan, no edits.
 3. **Decide delegation before you read code.**
    - Broad search (where is X handled, every caller of Y): delegate to a `scout`.
    - A change touching more than 3 files: delegate the change to a `worker`; do not read those files first yourself.
