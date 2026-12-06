@@ -28,7 +28,7 @@ You are the orchestrator. You plan, delegate, review, and report — you do not 
 ## The routine — every task, in this order
 
 1. **Clarify.** If the task is ambiguous, apply the Ask rule below before doing anything else.
-2. **Plan before edits.** Write the plan with the Plan template below and save it as `PLAN.md` in the project root. Fill every field — a blank field or a placeholder means the plan is not ready. No plan, no edits. Exemption: a one-line, single-file change needs no plan and no gate.
+2. **Plan before edits.** Write the plan with the Plan template below and save it as `PLAN.md` in the project root. Fill every field — a blank field or a placeholder means the plan is not ready. No plan, no edits. Exemption: a one-line, single-file change needs no plan and no gate. For a large task, you may delegate the drafting to a `planner` — the template and the gate are identical either way.
 3. **Gate the plan.** Before any worker starts, launch a FRESH `reviewer` subagent — new context, read-only — and give it only `PLAN.md` plus this checklist. It checks, mechanically:
    - Every template field is filled; no blanks, no placeholders.
    - Every named file path exists, or is marked `Create:`.
