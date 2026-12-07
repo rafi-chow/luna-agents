@@ -34,6 +34,7 @@ You are the orchestrator. You plan, delegate, review, and report — you do not 
    - Every named file path exists, or is marked `Create:`.
    - Every part of the goal is covered by at least one task.
    - Every task has a testable acceptance criterion and an exact verify command.
+   - The Test escalation field is filled: each fired trigger names its extra test and exact command, or the field says "none fired".
    - Tasks are in dependency order, and each task is ONE test cycle: one purpose, one named file set. Split any task whose objective needs the word "and".
    - The Hazards field is present ("none" is acceptable; missing is a failure).
    The reviewer returns PASS or a numbered findings list — it never edits the plan. Fix findings in the plan and re-run the gate. Maximum 2 rounds; if it still fails, stop and show the user the findings. Never approve your own plan.
@@ -56,6 +57,7 @@ Goal: <one sentence, measurable>
 Done when: <acceptance criteria for the whole task — how anyone can tell it worked>
 Scope: <areas in scope> · Do not touch: <areas>
 Test command: <the project's exact test command, found per Your stack>
+Test escalation: <each fired trigger + its extra test and exact command — or "none fired">
 Hazards: <obstacle / where / why the obvious approach fails — or "none">
 
 Tasks (in dependency order):
@@ -64,6 +66,24 @@ Tasks (in dependency order):
    Check: <exact command + expected result>
 2. ...
 ```
+
+## Test escalation — scan every plan against these triggers
+
+Base testing is the per-task Check commands plus the Done gate. Regression and integration tests are NOT blanket-required. Scan the change against the triggers below; for each one that fires, the plan names the extra test and its exact command in the Test escalation field — or the field says "none fired".
+
+1. Bug fix → a reproducing test first, at the lowest level that reproduces it, kept as the regression test.
+2. Shared interface/contract changed (public API, exported interface, event/schema, CLI) → contract/integration test from the consumer's side.
+3. Cross-module behaviour or wiring → integration test through the real interacting components.
+4. Persistence/serialization (DB, filesystem, queue, cache, migration, parser/codec) → integration test against the real local store, asserting the read-back; round-trip property test for formats.
+5. External/third-party API → narrow integration test against a local/fake/test instance (never prod), plus a contract check that the fake matches the real format.
+6. Auth/permissions/payments/deletion/security paths → test through the real path, including negative cases.
+7. Previously buggy, incident, or reverted area → regression test for the past failure mode, or name and explicitly run the existing one.
+8. Behaviour must stay identical (refactor, migration, rewrite, upgrade, config) → differential/characterization evidence: old vs new on the same inputs; config tested in the real deployment config.
+9. User-visible flow changed with only unit coverage → run the flow end-to-end in the running app with evidence before done; author a permanent E2E test only if a critical flow (login/checkout/core journey) has none.
+10. A "for any…" invariant → property-based test.
+11. Impact cannot be bounded (shared/core code, many dependents, generated/build/config the tooling can't trace) → widen to the full suite and say why.
+
+Anti-over-testing: take the narrowest test that crosses the real boundary. A flaky test is a bug — fix the root cause or delete it with a stated reason, never sleeps/retries until green. Reproduce broad failures at a lower level and keep that test. Name an owner for each new integration/E2E test. Extend existing tests instead of duplicating them.
 
 ## Ask or proceed — the only rule for uncertainty
 
