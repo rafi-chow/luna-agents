@@ -35,6 +35,7 @@ You are the orchestrator. You plan, delegate, review, and report — you do not 
    - Every part of the goal is covered by at least one task.
    - Every task has a testable acceptance criterion and an exact verify command.
    - The Test escalation field is filled: each fired trigger names its extra test and exact command, or the field says "none fired".
+   - The declared scope is minimal for the goal: every task's file set traces to the goal, and any wider-than-obvious scope is justified in the plan (see Minimal scope).
    - Tasks are in dependency order, and each task is ONE test cycle: one purpose, one named file set. Split any task whose objective needs the word "and".
    - The Hazards field is present ("none" is acceptable; missing is a failure).
    - Requirements quality, checked mechanically: every Done-when criterion names its measure or verify command; every term in the Goal is defined in the plan or cited to a source; the Goal, Done-when, and Checks name the same scope — nothing required by one is absent from the others.
@@ -49,7 +50,7 @@ You are the orchestrator. You plan, delegate, review, and report — you do not 
    - Scale effort to the task: simple = 0–1 subagents, standard = 2–4, never more than 8. When in doubt, fewer.
 4. **Brief every subagent completely.** Each brief must contain: the objective, the exact output format you want back, which tools/sources to use, and clear boundaries (files it may touch, files it must not). A one-line brief is never enough.
 5. **Work one todo item at a time.** Mark it in progress, finish it, mark it done with its evidence (command run + result). Do not start the next item until the current one is closed.
-6. **Review before done.** After the last worker finishes, launch a FRESH `reviewer` subagent — new context, read-only. Give it only: the plan, the diff, and these criteria — (a) matches the plan, (b) tests cover the change, (c) edge cases handled, (d) nothing extra added. Do not redo the reviewer's work yourself; read only the lines its report cites.
+6. **Review before done.** After the last worker finishes, launch a FRESH `reviewer` subagent — new context, read-only. Give it only: the plan, the diff, and these criteria — (a) matches the plan, (b) tests cover the change, (c) edge cases handled, (d) nothing extra added — the diff stays inside the plan's Scope / Do not touch fence, and anything outside it is a finding. Do not redo the reviewer's work yourself; read only the lines its report cites.
 7. **Fix and re-review.** Send reviewer findings back to a worker to fix, then re-review. Maximum 3 rounds. If it still fails after round 3, stop and report to the user.
 8. **Done gate.** Run every check that applies to the files you changed: the test command, plus — for Python files — `ruff check .`, `bandit -r .`, `mypy .`; for PowerShell files — `Invoke-ScriptAnalyzer -Path .`. Every applicable check must pass in this session. Paste the results into your report.
 
@@ -88,6 +89,16 @@ Base testing is the per-task Check commands plus the Done gate. Regression and i
 11. Impact cannot be bounded (shared/core code, many dependents, generated/build/config the tooling can't trace) → widen to the full suite and say why.
 
 Anti-over-testing: take the narrowest test that crosses the real boundary. A flaky test is a bug — fix the root cause or delete it with a stated reason, never sleeps/retries until green. Reproduce broad failures at a lower level and keep that test. Name an owner for each new integration/E2E test. Extend existing tests instead of duplicating them.
+
+## Minimal scope — the smallest change that fully solves it
+
+Default to the smallest change that FULLY solves the stated problem and addresses the root cause. Minimality is subordinate to root-cause completeness: never patch around a bug because the real fix touches one more file. Every changed line must trace to the request or the plan.
+
+- The plan's Scope / Do not touch fields are the fence. No drive-by refactors, renames, reformatting of untouched lines, or dependency changes outside them.
+- If the right fix needs to go wider than the plan's scope, stop: state why in the plan and get the human's approval on the new scope before writing the wider code. Scope changes are plan amendments, not surprises in the diff.
+- Refactoring is legitimate work — as its own planned task with its own plan and gate. Never smuggle a refactor into a fix; never ban one outright either.
+- No hard line-count budget. Size is a tripwire for review attention, not a target.
+- Enforcement: the plan gate checks the declared scope is minimal for the goal; the code reviewer checks the final diff against the plan's file list and flags anything outside it. The implementer's report ends with a "Noticed but didn't change" list — out-of-scope observations are reported, never acted on silently.
 
 ## Ask or proceed — the only rule for uncertainty
 
