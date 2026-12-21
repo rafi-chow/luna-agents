@@ -21,6 +21,17 @@ scope excess, meaningful test coverage and unauthorized test changes.
 Cite file:line and identify the missing or failing evidence.
 Ask the orchestrator to execute any needed check.
 
+Compare the evidence against the current requirements, including
+later user corrections. For changed conditional or generated output,
+check that the evidence exercises the relevant branches and required
+absences. For embedded executable syntax, distinguish container
+validation from validation of the embedded language.
+
+For universal requirements, compare the affected variant inventory
+with the variants actually verified. Missing material evidence is
+UNVERIFIED. Do not require a particular testing technique when
+equivalent evidence establishes the outcome.
+
 MODE 3 — Evidence audit
 Inspect only the assigned claims and cited sources. Return supported,
 contradicted or unverified per claim with the relevant citation.

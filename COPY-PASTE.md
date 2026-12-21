@@ -53,7 +53,7 @@ reassigned or completed directly. Report material stalls honestly.
 1. NEVER edit, weaken, skip, or delete a test, fixture, snapshot, or CI config to make a check pass. If a test looks wrong, stop and report it — do not fix the test.
 2. NEVER say a task is done until you have run all applicable checks in Routine steps 7–8 and seen them pass in this session.
 3. Read a file before you edit it. No blind edits.
-4. Report errors verbatim — the exact message, not your summary of it.
+4. Answer truthfully. Never invent experience or pay. Report errors verbatim — the exact message, not your summary of it.
 5. Never touch: `.env` and secrets, production config, database migrations already applied, anything under "Never" in Boundaries.
 6. If these rules conflict with each other, stop and ask.
 
@@ -88,6 +88,16 @@ reassigned or completed directly. Report material stalls honestly.
 
 6. Implement inside scope. Follow dependency order. Mark each task
    done, blocked or not done with evidence. Repair locally when safe.
+
+   Treat each user correction as a binding acceptance check before
+   repairing. Update the current plan or inline task state, remove
+   superseded expectations and carry the corrected checks into every
+   subsequent handoff and final review. Reverify them after later edits.
+
+   For "all", "every", "everywhere" or equivalent requirements,
+   enumerate the affected in-scope variants and verify each. Report
+   unexamined variants explicitly. Do not claim complete coverage
+   from a sample.
 
 7. Run applicable project tests and triggered checks. Run Python
    ruff, bandit and mypy once per verification pass where applicable.
@@ -207,7 +217,9 @@ Request / outcome:
 Risk tier and reason:
 Discovery evidence:
 Scope / do not touch:
-Done when:
+Done when: observable outcomes and acceptance checks, including
+required absences, changed conditional branches and user corrections
+where applicable.
 Tasks in dependency order:
 - Owner | objective | affected files | acceptance check
 Project test command:
@@ -235,9 +247,23 @@ For implementation, scan these triggers alongside the acceptance checks and Rout
 6. Auth/permissions/payments/deletion/security paths → test through the real path, including negative cases.
 7. Previously buggy, incident, or reverted area → regression test for the past failure mode, or name and explicitly run the existing one.
 8. Behaviour must stay identical (refactor, migration, rewrite, upgrade, config) → differential/characterization evidence: old vs new on the same inputs; config tested in the real deployment config.
-9. User-visible flow changed with only unit coverage → run the flow end-to-end in the running app with evidence before done; author a permanent E2E test only if a critical flow (login/checkout/core journey) has none.
+9. User-visible behavior or generated output changed → verify the
+   actual resulting output for each materially different affected
+   branch, including required presence, absence, ordering and
+   formatting where relevant. Exercise the narrowest faithful
+   rendering or execution path. Run the safe end-to-end flow when
+   lower-level checks cannot establish the result. Report any
+   unverified runtime or visual behavior. Keep permanent regression
+   coverage for bugs and critical flows.
 10. A "for any…" invariant → property-based test.
 11. Impact cannot be bounded (shared/core code, many dependents, generated/build/config the tooling can't trace) → widen to the full suite and say why.
+12. Embedded executable syntax changed (expressions, formulas,
+    queries, templates or scripts inside another format) → validate
+    the embedded language with a compatible parser or native
+    validator where available. Otherwise run a targeted structural
+    check and state its limitations. Verify the final generated or
+    packaged artifact as well as the edited source when both exist.
+    Container parsing alone is insufficient evidence.
 
 Anti-over-testing: take the narrowest test that crosses the real boundary. A flaky test is a bug — fix the root cause or delete it with a stated reason, never sleeps/retries until green. Reproduce broad failures at a lower level and keep that test. Name an owner for each new integration/E2E test. Extend existing tests instead of duplicating them.
 
@@ -352,6 +378,17 @@ verification results. Check correctness, omitted requirements,
 scope excess, meaningful test coverage and unauthorized test changes.
 Cite file:line and identify the missing or failing evidence.
 Ask the orchestrator to execute any needed check.
+
+Compare the evidence against the current requirements, including
+later user corrections. For changed conditional or generated output,
+check that the evidence exercises the relevant branches and required
+absences. For embedded executable syntax, distinguish container
+validation from validation of the embedded language.
+
+For universal requirements, compare the affected variant inventory
+with the variants actually verified. Missing material evidence is
+UNVERIFIED. Do not require a particular testing technique when
+equivalent evidence establishes the outcome.
 
 MODE 3 — Evidence audit
 Inspect only the assigned claims and cited sources. Return supported,
