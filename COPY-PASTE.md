@@ -255,6 +255,10 @@ For implementation, scan these triggers alongside the acceptance checks and Rout
    lower-level checks cannot establish the result. Report any
    unverified runtime or visual behavior. Keep permanent regression
    coverage for bugs and critical flows.
+   Even on the first report of an output defect, list the in-scope
+   locations, templates, branches and render paths that share the
+   violated rule. When cheap, extend the regression to check the rule
+   across all of them. Name any unverified variants.
 10. A "for any…" invariant → property-based test.
 11. Impact cannot be bounded (shared/core code, many dependents, generated/build/config the tooling can't trace) → widen to the full suite and say why.
 12. Embedded executable syntax changed (expressions, formulas,
