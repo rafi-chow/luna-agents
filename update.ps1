@@ -7,7 +7,7 @@
   $dest = Join-Path $env:USERPROFILE '.pi/agent'
   $stale = 'agents/researcher.md'
   $files = [ordered]@{
-    'AGENTS.md' = 'c143634eaf9d86f7e5b4cf238bfcaaed95551fcfd387cac9d6e2a44eb92a1155'
+    'AGENTS.md' = 'a8411723d9faf3d0a0a52ded1c66a2007c372c2708f0a87f7f813553b03c15aa'
     'agents/planner.md' = 'b79dff1123252e3c29a8d8d240cfefa302366ef13b68f039f74f39121fda9378'
     'agents/reviewer.md' = '4bbec97c630b8db6e238620b492896ec4891312c12e2f643f7be47acefb4c636'
     'agents/scout.md' = 'a07ee6d954bb875ec27ccf4e4f2ee62ec8694a9c1bddc89f8b1a09a2dde6c432'
@@ -34,7 +34,7 @@
   $backup = Join-Path $dest "luna-backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')-$id"
   New-Item -ItemType Directory -Path $stage | Out-Null
   try {
-    $base = 'https://raw.githubusercontent.com/rafi-chow/luna-agents/51f9bb8beb4b1ab7e1757c4f1d0e686f01e1f4ab'
+    $base = 'https://raw.githubusercontent.com/rafi-chow/luna-agents/97aa8a029ef4aa0f7c9e193a3d75b1d719437b42'
     foreach ($file in $files.Keys) {
       $out = Join-Path $stage $file
       New-Item -ItemType Directory -Force -Path (Split-Path $out) | Out-Null
